@@ -1,0 +1,62 @@
+name: Build & Release
+
+on:
+  push:
+    tags: ["v*"]        # git tag v1.1 && git push origin v1.1  -> build + GitHub Release
+  workflow_dispatch:    # กด Run workflow เพื่อทดสอบ build (ได้ไฟล์ใน Artifacts)
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore signing key from secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "::error::secret KEYSTORE_BASE64 is not set"; exit 1; fi
+          mkdir -p build
+          echo "$KEYSTORE_BASE64" | base64 -d > build/release.keystore
+
+      - name: Build and sign APK
+        env:
+          KEYSTORE: build/release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          VERSION_NAME: ${{ github.ref_type == 'tag' && github.ref_name || format('dev-{0}', github.run_number) }}
+        run: |
+          export VERSION_NAME="${VERSION_NAME#v}"
+          export VERSION_CODE=$(( ${{ github.run_number }} + 1 ))
+          bash build.sh
+          sha256sum thai-keyboard-layout.apk | tee thai-keyboard-layout.apk.sha256
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f build/release.keystore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: thai-keyboard-layout
+          path: |
+            thai-keyboard-layout.apk
+            thai-keyboard-layout.apk.sha256
+
+      - name: Publish GitHub Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          SHA=$(cut -d' ' -f1 thai-keyboard-layout.apk.sha256)
+          NOTES="Thai (Kedmanee) layout for Android physical keyboards. Built and signed by GitHub Actions.
+
+          SHA-256: \`$SHA\`"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" thai-keyboard-layout.apk --clobber
+          else
+            gh release create "$TAG" thai-keyboard-layout.apk --title "$TAG" --notes "$NOTES" --verify-tag
+          fi

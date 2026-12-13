@@ -48,6 +48,22 @@ build.bat
 - รันครั้งแรกจะสร้าง keystore ส่วนตัวไว้ที่ `build/local.keystore` (ไม่อยู่ใน git) ต้องเก็บไฟล์นี้ไว้ ถ้าจะอัปเดตแอปทับตัวเดิมต้องเซ็นด้วยกุญแจเดิม
 - อยากแก้ตำแหน่งตัวอักษร แก้ที่ไฟล์ `res/raw/thai_kedmanee.kcm` แล้ว build ใหม่
 
+## Release อัตโนมัติ (GitHub Actions)
+
+APK ในหน้า Releases ถูก build และเซ็นโดย GitHub Actions ([`.github/workflows/release.yml`](.github/workflows/release.yml))
+กุญแจเซ็นแอป **ไม่ได้อยู่ในโค้ด** แต่เก็บเป็น GitHub Secrets ที่เข้ารหัสไว้ (อ่านได้เฉพาะตอน workflow รัน)
+
+| Secret | ค่า |
+|---|---|
+| `KEYSTORE_BASE64` | ไฟล์ keystore แปลงเป็น base64 |
+| `KEYSTORE_PASSWORD` | รหัสผ่าน keystore |
+| `KEY_ALIAS` | ชื่อ key ใน keystore |
+
+ออกเวอร์ชันใหม่: `git tag v1.1 && git push origin v1.1` → Actions จะ build, เซ็น และสร้าง Release พร้อม APK ให้เอง
+ทดสอบ build เฉยๆ: แท็บ Actions → Build & Release → Run workflow (ได้ APK ใน Artifacts)
+
+Linux/macOS build เองได้ด้วย `build.sh`
+
 ## ผังปุ่ม (เกษมณี / TIS 820-2538)
 
 | แถว | ปกติ | Shift |
