@@ -5,8 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
-BT="$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)"
-PLAT="$(ls -d "$SDK"/platforms/android-* | sort -V | tail -1)"
+BT="$(ls -d "$SDK"/build-tools/* | grep -E "/[0-9.]+$" | sort -V | tail -1)"
+PLAT="$(ls -d "$SDK"/platforms/android-* | grep -E "android-[0-9]+$" | sort -V | tail -1)"
 KEYSTORE="${KEYSTORE:-build/local.keystore}"
 echo "build-tools: $BT"; echo "platform: $PLAT"
 mkdir -p build
