@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<keyboard-layouts xmlns:android="http://schemas.android.com/apk/res/android">
+    <keyboard-layout
+        android:name="keyboard_layout_thai_kedmanee"
+        android:label="@string/kedmanee"
+        android:keyboardLayout="@raw/thai_kedmanee"
+        android:keyboardLocale="th-Thai-TH"
+        android:keyboardLayoutType="qwerty" />
+</keyboard-layouts>
